@@ -2411,9 +2411,9 @@
 
     const extraCss = [
       "[hidden], .wbc-app [hidden], .wbc-launch[hidden] { display: none !important; }",
-      ".wbc-embed-shell { width: 100%; height: 74dvh; min-height: 460px; max-height: 82dvh; border: 1px solid #d8d0e5; border-radius: 14px; background: #f8f7fb; overflow: hidden; display: flex; flex-direction: column; }",
+      ".wbc-embed-shell { width: 100%; height: calc(100vh - 108px); height: calc(100dvh - 108px); min-height: 500px; max-height: none; border: 1px solid #d8d0e5; border-radius: 14px; background: #f8f7fb; overflow: hidden; display: flex; flex-direction: column; } .wbc-embed-bar { background: linear-gradient(180deg, #fff 0%, #f5f0fd 100%) !important; border-color: #d5c6f0 !important; box-shadow: 0 2px 10px rgba(85,56,170,.08) !important; } .wbc-embed-tab.is-active { background: linear-gradient(135deg, #6242bc, #4e329d) !important; border-color: #4b2f98 !important; color: #fff !important; box-shadow: 0 2px 6px rgba(85,56,170,.26) !important; } .wbc-embed-fs-btn { border-color: #cbb9ef !important; background: #f2ebfe !important; color: #4b2d9c !important; }",
       ".wbc-embed-root { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }",
-      ".wbc-fs-dialog { position: fixed; inset: 0; margin: auto; width: min(1320px, calc(100vw - 10px)); height: min(94dvh, calc(100dvh - 10px)); max-width: none; max-height: calc(100dvh - 10px); padding: 0; border: 1px solid #d8d0e5; border-radius: 14px; background: #f8f7fb; overflow: hidden; box-shadow: 0 20px 80px #1b122f75; }",
+      ".wbc-fs-dialog { position: fixed !important; inset: 0 !important; margin: 0 !important; width: 100vw !important; width: 100dvw !important; height: 100vh !important; height: 100dvh !important; max-width: 100vw !important; max-height: 100vh !important; max-height: 100dvh !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #f8f7fb !important; overflow: hidden !important; box-shadow: none !important; } .wbc-fs-dialog::backdrop { background: #f8f7fb !important; }",
       ".wbc-fs-dialog[open] { display: flex; flex-direction: column; }",
       ".wbc-fs-dialog::backdrop { background: #22192b7d; }",
       ".wbc-embed-shell.is-fullscreen { position: static !important; inset: auto !important; width: 100% !important; height: 100% !important; min-height: 0 !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; flex: 1 !important; box-shadow: none !important; }",
@@ -2446,7 +2446,7 @@
     const fsDialog = document.createElement("dialog");
     fsDialog.className = "wbc-fs-dialog";
 
-    shadow.append(styleEl, bar, shell, fsDialog);
+    shadow.append(styleEl, bar, shell); let fsHost = document.getElementById("wbc-fs-host"); if (!fsHost) { fsHost = document.createElement("div"); fsHost.id = "wbc-fs-host"; document.body.appendChild(fsHost); } const fsShadow = fsHost.shadowRoot || fsHost.attachShadow({ mode: "open" }); fsShadow.innerHTML = ""; fsShadow.append(styleEl.cloneNode(true), fsDialog);
     panel.prepend(hostEl);
 
     let activeTab = "native";
@@ -2490,14 +2490,13 @@
 
     function toggleFullscreen() {
       if (activeTab === "native") return;
-      isFullscreen = !isFullscreen;
+      if (isFullscreen) { switchTab("native"); return; } isFullscreen = true;
       updateFullscreenUI();
     }
 
     fsDialog.addEventListener("close", () => {
       if (isFullscreen) {
-        isFullscreen = false;
-        updateFullscreenUI();
+        switchTab("native");
       }
     });
 
@@ -2539,7 +2538,7 @@
       }
     });
 
-    return true;
+    const enhance = () => { for (const el of document.querySelectorAll("button,a,span,div")) { if (el.closest("#wbc-native-host") || el.children.length > 1) continue; if (!/^原生面板\s*[›>»]?$/.test((el.textContent || "").trim())) continue; el.classList.add("wbc-native-entry-enhanced"); const p = el.parentElement; if (p && !p.querySelector(".wbc-quick-open-btn")) { const b = document.createElement("button"); b.type = "button"; b.className = "wbc-quick-open-btn"; b.textContent = "合集 · 移植"; b.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); switchTab("collections"); isFullscreen = true; updateFullscreenUI(); }); p.insertBefore(b, el); } } }; let raf = 0; enhance(); new MutationObserver(() => { if (raf) return; raf = uiWindow.requestAnimationFrame(() => { raf = 0; enhance(); }); }).observe(document.body, { childList: true, subtree: true }); return true;
   }
 
   // style.css (Shadow DOM)
