@@ -1,0 +1,9 @@
+/* SillyTavern Native #WorldInfo Host Rules for Worldbook Collections */
+#wbc-native-host {
+    width: 100%;
+    margin: 0 0 8px 0;
+    box-sizing: border-box;
+}
+#WorldInfo.wbc-panel-replaced > :not(#wbc-native-host) {
+    display: none !important;
+}
