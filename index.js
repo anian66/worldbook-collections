@@ -2409,8 +2409,22 @@
     hostEl.id = "wbc-native-host";
     const shadow = hostEl.attachShadow({ mode: "open" });
 
+    const extraCss = [
+      "[hidden], .wbc-app [hidden], .wbc-launch[hidden] { display: none !important; }",
+      ".wbc-embed-shell { width: 100%; height: 74dvh; min-height: 460px; max-height: 82dvh; border: 1px solid #d8d0e5; border-radius: 14px; background: #f8f7fb; overflow: hidden; display: flex; flex-direction: column; }",
+      ".wbc-embed-root { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }",
+      ".wbc-fs-dialog { position: fixed; inset: 0; margin: auto; width: min(1320px, calc(100vw - 10px)); height: min(94dvh, calc(100dvh - 10px)); max-width: none; max-height: calc(100dvh - 10px); padding: 0; border: 1px solid #d8d0e5; border-radius: 14px; background: #f8f7fb; overflow: hidden; box-shadow: 0 20px 80px #1b122f75; }",
+      ".wbc-fs-dialog[open] { display: flex; flex-direction: column; }",
+      ".wbc-fs-dialog::backdrop { background: #22192b7d; }",
+      ".wbc-embed-shell.is-fullscreen { position: static !important; inset: auto !important; width: 100% !important; height: 100% !important; min-height: 0 !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; flex: 1 !important; box-shadow: none !important; }",
+      ".wbc-embed-shell:not(.is-fullscreen) .wbc-top, .wbc-embed-shell:not(.is-fullscreen) .wbc-sidebar { display: none !important; }",
+      ".wbc-embed-shell:not(.is-fullscreen) .wbc-layout { display: flex; flex-direction: column; flex: 1; min-height: 0; }",
+      ".wbc-embed-shell.is-fullscreen .wbc-top { display: flex !important; min-height: 46px; padding: 6px 14px; }",
+      ".wbc-embed-shell.is-fullscreen .wbc-sidebar { display: flex !important; }"
+    ].join("\n");
+
     const styleEl = document.createElement("style");
-    styleEl.textContent = shadowCssText;
+    styleEl.textContent = shadowCssText + "\n" + extraCss;
 
     const bar = document.createElement("div");
     bar.className = "wbc-embed-bar";
@@ -2426,17 +2440,43 @@
     shell.className = "wbc-embed-shell";
     shell.hidden = true;
     const appRoot = document.createElement("div");
+    appRoot.className = "wbc-embed-root";
     shell.append(appRoot);
 
-    shadow.append(styleEl, bar, shell);
+    const fsDialog = document.createElement("dialog");
+    fsDialog.className = "wbc-fs-dialog";
+
+    shadow.append(styleEl, bar, shell, fsDialog);
     panel.prepend(hostEl);
 
     let activeTab = "native";
     let isFullscreen = false;
     let managerCtrl = null;
 
+    function syncBarActive(tabName) {
+      activeTab = tabName;
+      for (const btn of bar.querySelectorAll(".wbc-embed-tab")) {
+        btn.classList.toggle("is-active", btn.dataset.tab === activeTab);
+      }
+    }
+
     function updateFullscreenUI() {
       shell.classList.toggle("is-fullscreen", isFullscreen);
+      if (isFullscreen) {
+        if (shell.parentElement !== fsDialog) fsDialog.append(shell);
+        if (!fsDialog.open && typeof fsDialog.showModal === "function") {
+          try { fsDialog.showModal(); } catch {}
+        }
+      } else {
+        if (fsDialog.open) {
+          try { fsDialog.close(); } catch {}
+        }
+        if (shell.parentElement !== shadow) bar.after(shell);
+        const currentNav = appRoot.querySelector(".wbc-nav-item[aria-current]");
+        if (currentNav?.dataset?.action && currentNav.dataset.action !== activeTab && activeTab !== "native") {
+          syncBarActive(currentNav.dataset.action);
+        }
+      }
       const fsBtn = bar.querySelector("[data-fs]");
       if (fsBtn) {
         fsBtn.hidden = activeTab === "native";
@@ -2449,15 +2489,20 @@
     }
 
     function toggleFullscreen() {
+      if (activeTab === "native") return;
       isFullscreen = !isFullscreen;
       updateFullscreenUI();
     }
 
-    function switchTab(nextTab) {
-      activeTab = nextTab;
-      for (const btn of bar.querySelectorAll(".wbc-embed-tab")) {
-        btn.classList.toggle("is-active", btn.dataset.tab === activeTab);
+    fsDialog.addEventListener("close", () => {
+      if (isFullscreen) {
+        isFullscreen = false;
+        updateFullscreenUI();
       }
+    });
+
+    function switchTab(nextTab) {
+      syncBarActive(nextTab);
       if (activeTab === "native") {
         isFullscreen = false;
         panel.classList.remove("wbc-panel-replaced");
