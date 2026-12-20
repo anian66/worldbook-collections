@@ -7,3 +7,35 @@
 #WorldInfo.wbc-panel-replaced > :not(#wbc-native-host) {
     display: none !important;
 }
+.wbc-native-entry-enhanced {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #f3ecff 0%, #e7dcff 100%) !important;
+  border: 1px solid #c5aff2 !important;
+  color: #4b2d9c !important;
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  box-shadow: 0 2px 6px rgba(85, 56, 170, 0.14) !important;
+  cursor: pointer !important;
+}
+.wbc-quick-open-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 5px 12px !important;
+  margin-inline-end: 6px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #6445c4 0%, #4e329d 100%) !important;
+  border: 1px solid #4a2e96 !important;
+  color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  box-shadow: 0 2px 8px rgba(85, 56, 170, 0.28) !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
